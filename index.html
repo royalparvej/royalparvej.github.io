@@ -158,6 +158,15 @@ main {
 	border: 0;
 }
 
+.popout-shield {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 68px;
+	height: 68px;
+	z-index: 2;
+}
+
 /* Demo / empty fallback inside the player box */
 .empty-player {
 	position: absolute;
@@ -300,7 +309,7 @@ main {
 				<div class="avatar" id="avatar">R</div>
 				<div>
 					<div class="author-name" id="author-name">ENO Team</div>
-					<div class="video-date" id="video-date">Shared via Google Drive</div>
+					<div class="video-date" id="video-date"></div>
 				</div>
 			</div>
 			<div class="title-block">
@@ -324,7 +333,9 @@ document.title = `${title} · ENO Record-Share`;
 document.getElementById("nav-title").textContent = title;
 document.getElementById("video-title").textContent = title;
 document.getElementById("author-name").textContent = author;
-document.getElementById("video-date").textContent = date || "Shared via Google Drive";
+const videoDateEl = document.getElementById("video-date");
+videoDateEl.textContent = date;
+if (!date) videoDateEl.style.display = "none";
 
 const initials = author
 	.split(/\s+/)
@@ -339,10 +350,16 @@ const shell = document.getElementById("player-shell");
 if (fileId) {
 	const iframe = document.createElement("iframe");
 	iframe.src = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+	iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
 	iframe.allow = "autoplay; fullscreen; picture-in-picture";
 	iframe.allowFullscreen = true;
 	iframe.title = title;
 	shell.appendChild(iframe);
+
+	const shield = document.createElement("div");
+	shield.className = "popout-shield";
+	shield.setAttribute("aria-hidden", "true");
+	shell.appendChild(shield);
 } else {
 	shell.innerHTML = `
 		<div class="empty-player">
